@@ -265,7 +265,8 @@ html, body {
 .p4-dark.right { left: 125px; }                                   /* 17:4424 */
 .p4-dark.left  { left: 0; transform: scaleX(-1); }                /* mirrored (17:4518) */
 .p4-dark.is-on { opacity: 1; }
-.p4-phase-glow { position: absolute; left: 839px; top: 124px; width: 400px; height: 400px; mix-blend-mode: overlay; pointer-events: none; opacity: 0; }
+.p4-phase-glow { position: absolute; left: 839px; top: 124px; width: 400px; height: 400px; mix-blend-mode: overlay; pointer-events: none; opacity: 0;
+  clip-path: circle(125px at 50% 50%); }   /* masked to the Moon's disc (Mask group 63:9262) */
 
 /* Captions (17:4214 / 17:4218) */
 .p4-cap { position: absolute; top: 589px; width: 280px; opacity: 0; }
@@ -490,7 +491,7 @@ body.is-leaving .viewport { opacity: 0; transition: opacity .6s ease; }
   .p4-moon { width: 144px; }
   .p4-dark { width: 72px; }
   .p4-dark.right { left: 72px; }
-  .p4-phase-glow { left: 138px; top: 263px; width: 252px; height: 252px; }
+  .p4-phase-glow { left: 138px; top: 263px; width: 252px; height: 252px; clip-path: circle(72px at 50% 50%); }   /* mask 63:9296 */
 
   /* --- page 5 (18:4988) --- */
   .p5-beam.top, .p5-beam.bottom { width: 69.68px; height: 131.83px; }
@@ -519,9 +520,4 @@ body.is-leaving .viewport { opacity: 0; transition: opacity .6s ease; }
   .c2-flare        { top: 401px; }                                                         /* 14:500 */
   .c2-flare img    { left: 9.758%; top: 12.103%; width: 80.484%; height: 75.794%; }
   .c2-sun img      { left: -1.542%; top: -1.542%; width: 103.085%; height: 103.085%; }   /* 14:501, blur 6 */
-}
-@media (max-aspect-ratio: 4/5) {
-  /* the overlay behind the big Moon (16:886 / 17:4346) sits on plain night sky in the mobile frames,
-     where Figma shows no dark disc: leave it out on mobile */
-  .stage .p4-phase-glow { display: none; }
 }
