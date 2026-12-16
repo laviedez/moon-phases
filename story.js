@@ -502,6 +502,9 @@
     return [orbit, glow, earth, moon, moonglow, beam, lit];
   }
   const p4Parts = [buildSystem(P4[1]), buildSystem(P4[2])];
+  // a stand-in for position 1: when the chosen (bright) Earth–Moon is position 2 or 3, the main system
+  // leaves for page 5 from there, and this copy stays behind at position 1 and fades with the rest
+  const p4Home = buildSystem(P4[0]);
 
   function chooseP4(i, instant = false) {
     if (i === p4.index && !instant) return;
@@ -547,7 +550,7 @@
     const z5 = easeInOut(clamp((r5 - S5.move[0]) / (S5.move[1] - S5.move[0])));
     const tilt = easeInOut(clamp((r5 - S5.tilt[0]) / (S5.tilt[1] - S5.tilt[0])));   // 0 = top view, 1 = front view
     const live5 = r5 > 0.7;                                     // page 5 has arrived: grab / click
-    const a1 = lerp(lerp(1, p4.act[0], dimIn), 1, seg(r5, 0, 0.3));   // position 1 brightness (full again on page 5)
+    const a1 = lerp(lerp(1, p4.act[r5 > 0 ? p4.index : 0], dimIn), 1, seg(r5, 0, 0.3));   // position 1 brightness (full again on page 5)
 
     setPage(p < (CH1[1] + CH2[0]) / 2 ? 1 : r3 < 0.35 ? 2 : r4 < 0.35 ? 3 : r5 < 0.35 ? 4 : 5);
 
@@ -657,9 +660,11 @@
     ex = lerp(ex, EARTH3.x, z3);
     ey = lerp(ey, EARTH3.y, z3);
     const k3 = lerp(K2, K3, z3);
-    // chapter 4: the Earth system glides to position 1 and gets a little smaller
-    ex = lerp(ex, P4[0].x, z4);
-    ey = lerp(ey, P4[0].y, z4);
+    // chapter 4: the Earth system glides to position 1 and gets a little smaller;
+    // going on to page 5 it sets off from whichever position is chosen (the bright one)
+    const P4m = r5 > 0 ? P4[p4.index] : P4[0];
+    ex = lerp(ex, P4m.x, z4);
+    ey = lerp(ey, P4m.y, z4);
     // chapter 5: back to the middle, bigger
     ex = lerp(ex, EARTH5.x, z5);
     ey = lerp(ey, EARTH5.y, z5);
@@ -721,7 +726,7 @@
     // Moon: page 2 loop angle → (chapter 3) the chosen place, by the short way round
     const moonA2 = lerp(MOON_START, moonLoopAngle(), release);
     const moonA3 = moonA2 + angDiff(moonA2, moon3.angle) * z3;
-    const moonA4 = moonA3 + angDiff(moonA3, P4[0].moon) * z4;       // page 4: Moon goes to the top
+    const moonA4 = moonA3 + angDiff(moonA3, P4m.moon) * z4;       // page 4: Moon goes to the top
     const moonA = moonA4 + angDiff(moonA4, moon5Angle()) * z5;      // page 5: on round to the left, then keeps orbiting
     const moonR = lerp(lerp(MOON_R, MOON_R3, z3), MOON_R4, z4);
     // the orbit: a circle seen from above that tips over into a flat ellipse seen from the front
@@ -793,9 +798,14 @@
     // ===== Chapter 4: positions 2–3, captions, the face we see =====
     p4Parts.forEach((parts, i) => {
       const t = seg(p4Clock, ...T4.sys[i]);
-      const op = t * lerp(1, p4.act[i + 1], dimIn) * out4;
+      const gone = r5 > 0 && p4.index === i + 1;                   // the main system has taken its place: hand over softly
+      const op = t * lerp(1, p4.act[i + 1], dimIn) * (gone ? 1 - seg(r5, 0, 0.12) : out4);
       parts.forEach(n => { n.style.opacity = (op * (n.dataset.base ? +n.dataset.base : 1)).toFixed(3); });
     });
+    {
+      const op = r5 > 0 && p4.index !== 0 ? lerp(1, p4.act[0], dimIn) * out4 : 0;
+      p4Home.forEach(n => { n.style.opacity = (op * (n.dataset.base ? +n.dataset.base : 1)).toFixed(3); });
+    }
     el.text4.style.opacity = r4 > 0 ? 1 : 0;
     const tc1 = seg(p4Clock, ...T4.cap1), tc2 = seg(p4Clock, ...T4.cap2), tp4 = seg(p4Clock, ...T4.phase), tt4 = seg(p4Clock, ...T4.title);
     [[el.p4Caps[0], tc1], [el.p4Caps[1], tc2], [el.p4Title, tt4]].forEach(([n, t]) => {

@@ -209,7 +209,8 @@ html, body {
 .c3-phase { position: absolute; left: 240px; top: 277px; width: 250px; height: 250px; }
 /* Purple-light vector (400px, overlay): soft dark halo around the Moon + a violet sheen on its lit part.
    Kept outside the scaled phase view so it blends with the page behind, as in Figma. */
-.c3-phase-glow { position: absolute; left: 165px; top: 202px; width: 400px; height: 400px; mix-blend-mode: overlay; pointer-events: none; opacity: 0; }
+.c3-phase-glow { position: absolute; left: 165px; top: 202px; width: 400px; height: 400px; mix-blend-mode: overlay; pointer-events: none; opacity: 0;
+  clip-path: circle(125px at 50% 50%); }   /* masked to the Moon's disc (Mask group 61:9168), so no dark ring around it */
 .c3-phase-img { position: absolute; inset: 0; width: 100%; height: 100%; transition: opacity .6s ease, transform .6s cubic-bezier(.2,.7,.2,1); }
 .c3-phase-img.is-out { opacity: 0; transform: scale(.96); }
 
@@ -472,7 +473,7 @@ body.is-leaving .viewport { opacity: 0; transition: opacity .6s ease; }
   .slot { width: 29.58px; height: 29.58px; }
   .slot::before { inset: -10px; }
   .c3-phase { left: 128px; top: 290px; width: 120px; height: 120px; }
-  .c3-phase-glow { left: 74px; top: 236px; width: 228px; height: 228px; }
+  .c3-phase-glow { left: 74px; top: 236px; width: 228px; height: 228px; clip-path: circle(60px at 50% 50%); }   /* mask 61:9211 */
   .c3-label { font-size: 24px; line-height: 35px; letter-spacing: -0.24px; }
   .c3-name { left: 188px; top: 425px; }   /* 16:887 */
   .c3-day  { left: 187.5px; top: 724px; } /* 16:899 */
@@ -522,5 +523,5 @@ body.is-leaving .viewport { opacity: 0; transition: opacity .6s ease; }
 @media (max-aspect-ratio: 4/5) {
   /* the overlay behind the big Moon (16:886 / 17:4346) sits on plain night sky in the mobile frames,
      where Figma shows no dark disc: leave it out on mobile */
-  .stage .c3-phase-glow, .stage .p4-phase-glow { display: none; }
+  .stage .p4-phase-glow { display: none; }
 }
