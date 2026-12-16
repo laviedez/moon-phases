@@ -1,0 +1,404 @@
+/* Theorem NBP — Nate Halley (Fontstruct), CC BY-SA 3.0: http://creativecommons.org/licenses/by-sa/3.0/
+   Shipped with the site (THEOREM.ttf) so the title and dates look the same on every device. */
+@font-face {
+  font-family: "Theorem NBP";
+  src: url("THEOREM.ttf") format("truetype");
+  font-display: block;
+}
+
+/* Figma frame "Desktop" (1280 × 800) rebuilt with plain CSS.
+   The stage keeps the design's exact coordinates and is scaled to fit the window. */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: #000015;
+  overflow: hidden;
+}
+
+:root {
+  --font-display: "Theorem NBP", "Theorem_NBP", "Orbitron", "Pretendard", sans-serif;
+  --font-body: "Pretendard", -apple-system, BlinkMacSystemFont, sans-serif;
+  --c-title: #e2e0f0;
+  --c-date: #a0a1cb;
+  --c-accent: #a2a2cb;
+  --c-label: #dcddde;
+}
+
+.viewport {
+  transition: opacity .6s ease;
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+.stage {
+  position: relative;
+  width: 1280px;
+  height: 800px;
+  flex: none;
+  background: #000015;
+  overflow: hidden;
+  transform: scale(var(--scale, 1));
+  transform-origin: center center;
+}
+
+.stage img { display: block; max-width: none; }
+.abs { position: absolute; }
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+.day { cursor: default; }
+button:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 4px; border-radius: 50%; }
+
+/* Textured moons, pin and glow are pre-composited PNGs in assets/baked/
+   (CSS masks from local files are blocked by browsers when opened via file://). */
+
+/* ---------- Glow layer (1:6) ---------- */
+.glow-frame {
+  position: absolute;
+  left: -70px;
+  top: 566px;
+  width: 1420.32px;
+  height: 420.96px;
+  overflow: hidden;
+}
+.glow-rect { position: absolute; inset: 0; width: 100%; height: 100%; mix-blend-mode: lighten; }
+.glow-vec {
+  position: absolute;
+  left: 4.79%;
+  top: 16.21%;
+  width: 90.41%;
+  height: 67.58%;
+  mix-blend-mode: lighten;
+}
+
+/* ---------- Isolation modes ---------- */
+.iso-a { left: -187px; top: 632px; width: 1654.32px; height: 366.55px; }
+.iso-b { left: -36px; top: 118px; width: 1351.57px; height: 1805.47px; overflow: hidden; pointer-events: none; }
+
+/* ---------- Moons (1:47 north / 1:1277 south) ---------- */
+.moons {
+  position: absolute;
+  inset: 3px 0 -3px 0;   /* revised design: row sits 3px lower (1:47 at y 338) */
+  pointer-events: none;
+}
+
+/* Hemisphere switch: each moon fades on its own delay (set in script.js) —
+   outgoing set fades from the edges inward, incoming set appears from the full moon outward */
+.moon > img {
+  transition: opacity .55s ease;
+  transition-delay: var(--delay, 0s);
+}
+.moons.is-hidden .moon > img { opacity: 0; }
+
+.moon {
+  position: absolute;
+  top: 335px;
+  width: 100px;
+  height: 100px;
+  overflow: hidden;
+  border-radius: 50%;
+  transition: opacity .4s ease, transform .4s ease, filter .4s ease;
+}
+.moons.south .moon:is([data-i="1"], [data-i="2"], [data-i="8"], [data-i="9"]) { top: 336px; }
+.moon .fill, .moon .tex, .moon .tex img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.moon .part { position: absolute; top: 0; height: 100%; }
+
+/* Hovering a date makes its moon glow */
+.moons.is-hovering .moon { opacity: .35; }
+.moons.is-hovering .moon.is-glowing {
+  opacity: 1;
+  transform: scale(1.1);
+  filter: brightness(1.35) drop-shadow(0 0 6px rgba(226, 224, 240, .9)) drop-shadow(0 0 22px rgba(170, 170, 255, .7));
+}
+
+/* ---------- Title (1:147) ---------- */
+.title {
+  position: absolute;
+  left: 50%;
+  top: 188px;
+  transform: translateX(-50%);
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 55px;
+  line-height: 50px;
+  letter-spacing: -1.1px;
+  color: var(--c-title);
+  text-align: center;
+  white-space: pre;
+}
+
+/* ---------- Decorative vectors ---------- */
+.vec-dodge { left: 257px; top: 580px; width: 764px; height: 138px; mix-blend-mode: color-dodge; }
+.vec-overlay { left: 228px; top: 210px; width: 816px; height: 338px; mix-blend-mode: overlay; pointer-events: none; }
+
+/* ---------- Layer_1 (1:161) ---------- */
+.layer1 {
+  position: absolute;
+  left: -417px;
+  top: 499px;
+  width: 2113.17px;
+  height: 656.53px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* ---------- Date arc (1:166) ---------- */
+.date {
+  position: absolute;
+  left: -93px;
+  top: 534.5px;
+  width: 1465.61px;
+  height: 268.48px;
+  overflow: hidden;
+}
+.date-arc { position: absolute; left: 0; right: 0; bottom: 0; top: 5.64%; width: 100%; height: 94.36%; pointer-events: none; }
+.day {
+  position: absolute;
+  font-family: var(--font-display);
+  font-size: 22px;
+  line-height: normal;
+  color: var(--c-date);
+  white-space: nowrap;
+  transform: rotate(var(--r));
+  transform-origin: center;
+  transition: color .3s ease, text-shadow .3s ease;
+}
+.day:hover, .day:focus-visible { color: #fff; text-shadow: 0 0 10px rgba(200, 200, 255, .8); }
+.day:focus-visible { border-radius: 4px; }
+
+/* ---------- Ellipse 5 (1:179) ---------- */
+.ellipse {
+  position: absolute;
+  left: 72px;
+  top: 462px;
+  width: 1137px;
+  height: 340px;
+  mix-blend-mode: hard-light;
+  pointer-events: none;
+}
+.ellipse img { position: absolute; top: -2.94%; bottom: -2.94%; left: -0.88%; right: -0.88%; width: 101.76%; height: 105.88%; }
+
+/* ---------- Pin (1:149) — gentle float, links to next page ---------- */
+.pin {
+  position: absolute;
+  left: 585px;
+  top: 551px;
+  width: 110px;
+  height: 110px;
+  display: block;
+  cursor: pointer;
+  border-radius: 50%;
+}
+.pin-float {
+  position: absolute;
+  inset: 0;
+  animation: float 2.8s ease-in-out infinite;
+  transition: filter .3s ease;
+}
+.pin:hover .pin-float, .pin:focus-visible .pin-float {
+  filter: brightness(1.2) drop-shadow(0 0 12px rgba(200, 200, 255, .7));
+}
+.pin:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; }
+.pin-float img { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* "Click Here" (38:5322) floats with the pin and glows like the light under it */
+.pin-label {
+  position: absolute;
+  left: 50%;
+  top: 115px;
+  transform: translateX(-50%);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 22px;
+  letter-spacing: -0.16px;
+  color: #dcddde;
+  white-space: nowrap;
+  text-shadow: 0 0 6px rgba(210, 205, 255, .85), 0 0 16px rgba(150, 140, 255, .65), 0 0 28px rgba(120, 110, 255, .4);
+  animation: label-glow 2.8s ease-in-out infinite;
+}
+@keyframes label-glow {
+  0%, 100% { text-shadow: 0 0 6px rgba(210, 205, 255, .85), 0 0 16px rgba(150, 140, 255, .6), 0 0 28px rgba(120, 110, 255, .35); }
+  50%      { text-shadow: 0 0 8px rgba(225, 220, 255, 1), 0 0 22px rgba(160, 150, 255, .85), 0 0 40px rgba(120, 110, 255, .55); }
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-10px); }
+}
+
+/* ---------- Stars (41:5718 / 41:5749) — one look everywhere: violet glow + bright core (75%), sizes 5–20px ---------- */
+.star { position: absolute; width: 20px; height: 20px; will-change: transform; }
+.star::before, .star::after { content: ""; position: absolute; background-repeat: no-repeat; background-size: 100% 100%; }
+.star::before { inset: 0; background-image: url(assets/v2-star-glow.png); animation: star-glow var(--tw, 3.2s) ease-in-out var(--td, 0s) infinite; }
+.star::after { inset: 12.5%; background-image: url(assets/v2-star-core.png); animation: star-core var(--tw, 3.2s) ease-in-out var(--td, 0s) infinite; }
+@keyframes star-glow { 0%, 100% { opacity: .6; transform: scale(.85); } 50% { opacity: 1; transform: scale(1.15); } }
+@keyframes star-core { 0%, 100% { opacity: .7; transform: scale(.9); } 50% { opacity: 1; transform: scale(1.1); } }
+
+/* ---------- Hemisphere toggle (41:5383): sunken track, raised pill that slides ---------- */
+.toggle {
+  position: absolute;
+  left: 528px;
+  top: 44px;
+  width: 225px;
+  height: 45px;
+  border: 0;
+  border-radius: 35px;
+  background: rgba(162, 162, 203, .25);
+  box-shadow: inset 3px 3px 5px 2px rgba(226, 224, 240, .25);
+}
+.toggle:focus-visible { border-radius: 35px; }
+.toggle .knob {
+  position: absolute;
+  left: 3px;
+  top: 3px;
+  width: 116px;
+  height: 39px;
+  border-radius: 35px;
+  background: #e9e9ff;
+  box-shadow: 3px 3px 4px rgba(0, 0, 0, .25);
+  transition: left .5s cubic-bezier(.34, 1.35, .5, 1);   /* slides with a little overshoot */
+}
+.toggle .opt {
+  position: absolute;
+  top: 10px;
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 22px;
+  letter-spacing: -0.16px;
+  color: #a0a1cb;
+  white-space: nowrap;
+  transition: color .35s ease;
+}
+.toggle .opt.n { left: 29px; }
+.toggle .opt.s { left: 133px; }
+.stage:not(.south) .toggle .opt.n, .stage.south .toggle .opt.s { color: #000015; }
+.stage.south .toggle .knob { left: 106px; }
+.toggle:hover .opt { color: #c8c8ef; }
+.stage:not(.south) .toggle:hover .opt.n, .stage.south .toggle:hover .opt.s { color: #000015; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
+
+body.is-leaving .viewport { opacity: 0; }
+
+/* Arriving from the story with ?hemi=south: switch hemispheres instantly */
+.no-anim, .no-anim * { transition: none !important; }
+
+/* ================= Mobile (Figma "Mobile" 1:209 / 1:1440, 375 × 812) =================
+   Used when the window is taller than it is wide (phones, portrait tablets).
+   Same pieces as the desktop page, placed at the mobile frame's coordinates. */
+@media (max-aspect-ratio: 4/5) {
+  .stage { width: 375px; height: 812px; touch-action: none; }
+
+  .glow-frame { left: -244px; top: 536px; width: 860px; height: 346px; }
+  .iso-a { left: -272px; top: 590px; width: 916px; height: 274px; }
+  /* dotted orbit (1:349): same curve, fitted to the mobile frame */
+  .iso-b { left: -15.88px; top: 316px; width: 406.62px; height: 1203.65px; overflow: visible; }
+  .iso-b path { vector-effect: non-scaling-stroke; stroke-width: 3px; }
+
+  .moon { top: 364px !important;   /* + the 3px row shift = 367 (1:249) */ width: 42px; height: 42px; }
+  .moons.north .moon[data-i="0"]  { left: 9px !important; }
+  .moons.north .moon[data-i="1"]  { left: 31px !important; }
+  .moons.north .moon[data-i="2"]  { left: 52px !important; }
+  .moons.north .moon[data-i="3"]  { left: 80px !important; }
+  .moons.north .moon[data-i="4"]  { left: 118px !important; }
+  .moons.north .moon[data-i="5"]  { left: 165px !important; }
+  .moons.north .moon[data-i="6"]  { left: 212px !important; }
+  .moons.north .moon[data-i="7"]  { left: 250px !important; }
+  .moons.north .moon[data-i="8"]  { left: 278px !important; }
+  .moons.north .moon[data-i="9"]  { left: 299px !important; }
+  .moons.north .moon[data-i="10"] { left: 321px !important; }
+  .moons.south .moon[data-i="0"]  { left: 9px !important; }
+  .moons.south .moon[data-i="1"]  { left: 55px !important; }
+  .moons.south .moon[data-i="2"]  { left: 73px !important; }
+  .moons.south .moon[data-i="3"]  { left: 97px !important; }
+  .moons.south .moon[data-i="4"]  { left: 125px !important; }
+  .moons.south .moon[data-i="5"]  { left: 165px !important; }
+  .moons.south .moon[data-i="6"]  { left: 204px !important; }
+  .moons.south .moon[data-i="7"]  { left: 233px !important; }
+  .moons.south .moon[data-i="8"]  { left: 258px !important; }
+  .moons.south .moon[data-i="9"]  { left: 275px !important; }
+  .moons.south .moon[data-i="10"] { left: 321px !important; }
+  .moons.is-hovering .moon.is-glowing { filter: brightness(1.35) drop-shadow(0 0 4px rgba(226, 224, 240, .9)) drop-shadow(0 0 12px rgba(170, 170, 255, .7)); }
+
+  .title { top: 236px; left: calc(50% + 0.5px); font-size: 35px; line-height: 35px; letter-spacing: -0.7px; }
+
+  .vec-dodge { left: 29px; top: 577px; width: 310px; height: 68px; }
+  .vec-overlay { left: 21px; top: 329px; width: 334px; height: 112px; }
+
+  .layer1 { left: -254px; top: 493px; width: 883px; height: 277px; }
+  .layer1 path { vector-effect: non-scaling-stroke; stroke-width: 1px; }
+
+  /* date arc (1:370): the desktop arc scaled down as one piece */
+  .date { left: -99px; top: 523.58px; transform: scale(0.38755); transform-origin: 0 0; }
+  .day { font-size: 30.96px; }   /* = 12px on screen */
+  .day::after { content: ""; position: absolute; inset: -14px -10px; }   /* bigger tap target */
+
+  .ellipse { left: -76px; top: 500px; width: 523px; height: 199px; }
+  .pin { left: 150px; top: 540px; width: 75px; height: 75px; }
+  @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+
+
+  .toggle { left: 102px; top: 37px; width: 172px; height: 33px; box-shadow: inset 3px 3px 4px rgba(226, 224, 240, .25); }
+  .toggle .knob { width: 87px; height: 27px; }
+  .stage.south .toggle .knob { left: 82px; }
+  .toggle .opt { top: 9.5px; font-size: 12px; line-height: 12.5px; letter-spacing: -0.12px; color: #e2e0f0; }
+  .toggle .opt.n { left: 23px; }
+  .toggle .opt.s { left: 101px; }
+  .pin-label { top: 76px; font-size: 12px; line-height: 17px; letter-spacing: -0.12px; }
+}
+
+/* ---------- Loading: the Sun sets behind the Earth, then the home page comes in piece by piece ---------- */
+.load-sun {
+  position: absolute; left: -54px; top: -310px; width: 1388px; height: 1388px;   /* 44:8794 (1328) + blur 30 */
+  mix-blend-mode: lighten; pointer-events: none; will-change: transform, opacity;
+  transform-origin: 694px 942px;   /* the bottom of the light, where it meets the horizon (640, 632) */
+}
+.load-sun img { width: 100%; height: 100%; }
+.load-text {
+  position: absolute; left: 562px; top: 375px; width: 156px; height: 50px; margin: 0;   /* 44:8796 */
+  font-family: var(--font-display); font-size: 35px; line-height: 50px; letter-spacing: -0.7px;
+  color: #fff; text-align: center; white-space: nowrap; pointer-events: none;
+}
+.load-ch { opacity: 0; }   /* each letter = one step of the loading bar */
+
+/* while loading, the home page waits unseen */
+.stage.is-loading .intro, .stage.is-loading .intro-draw, .stage.is-loading .star { opacity: 0; }
+/* in the loading frames the Earth is still in daylight: its violet night glow (vector / ellipse) only
+   comes up as the Sun goes down */
+.stage.is-loading .vec-dodge, .stage.is-loading .ellipse { opacity: 0; }
+.stage.is-setting .vec-dodge, .stage.is-setting .ellipse { opacity: 1; transition: opacity 2s ease 1.2s; }
+/* sunset: the Sun sinks below the horizon and fades; the text goes first */
+.stage.is-setting .load-sun {
+  transform: translateY(70px) scale(.08); opacity: 0;   /* shrinks down into its bottom point, fading as it sinks below the horizon */
+  transition: transform 3.4s cubic-bezier(.5, 0, .3, 1), opacity 3.4s cubic-bezier(.4, 0, .6, 1);
+}
+.stage.is-setting .load-text { opacity: 0; transition: opacity .9s ease; }
+.stage.is-done .load-sun, .stage.is-done .load-text { display: none; }
+/* then everything fades in, each at its own delay (--d, set by script.js) */
+.stage.is-intro .intro, .stage.is-intro .star { animation: intro-in 1.1s cubic-bezier(.3, .5, .3, 1) var(--d, 0s) backwards; }
+@keyframes intro-in { from { opacity: 0; } to { opacity: 1; } }
+/* stars keep their own pulse on the pseudo-elements; the fade-in sits on the star itself */
+
+@media (max-aspect-ratio: 4/5) {
+  .load-sun  { left: -376px; top: -104px; width: 1128px; height: 1128px; transform-origin: 563.5px 694px; }   /* 44:9159 (1068) + blur 30; origin = horizon (187.5, 590) */
+  .load-text { left: 132px; top: 375px; width: 112px; font-size: 25px; letter-spacing: -0.5px; }   /* 44:9160 */
+  .stage.is-setting .load-sun { transform: translateY(60px) scale(.08); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .load-sun, .load-text { display: none; }
+}
+/* the drawing mask of the dotted line must not take the mobile non-scaling stroke (it would break its dash maths) */
+.iso-b path.draw-mask { vector-effect: none; stroke-width: 40px; }
+.layer1 path.draw-mask { vector-effect: none; stroke-width: 44px; }
