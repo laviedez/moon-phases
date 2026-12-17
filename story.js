@@ -22,8 +22,8 @@
   //   top   — page indicator + title + body of every page (same on all pages)
   //   dy1…5 — how far each page's graphics move up; page 3 and 4 have two blocks (a: upper, b: lower)
   // Very short screens (under H_MIN) are scaled down a little instead, so nothing ever overlaps.
-  const H_MIN = 636;
-  const LAY = { s: 1, H: DESIGN_H, top: 0, f3: 1, dy1: 0, dy2: 0, dy3a: 0, dy3n: 0, dy3s: 0, dy3b: 0, dy4a: 0, dy4b: 0, dy5: 0 };
+  const H_MIN = 638;
+  const LAY = { s: 1, H: DESIGN_H, top: 0, f3: 1, f4: 1, dy3p: 0, dy1: 0, dy2: 0, dy3a: 0, dy3n: 0, dy3s: 0, dy3b: 0, dy4a: 0, dy4b: 0, dy5: 0 };
   function viewH() {
     // the smallest viewport height (browser bars shown), so the layout doesn't jump when they hide
     const probe = document.createElement('div');
@@ -39,10 +39,11 @@
     LAY.s = Math.min(vw / DESIGN_W, vh / H_MIN);
     LAY.H = Math.min(DESIGN_H, vh / LAY.s);
     const d = DESIGN_H - LAY.H;
-    // page 3 may also draw its Moon phase, Earth–Moon places and labels a little smaller on short screens (down to 90%)
+    // pages 3 and 4 also draw their Moon phase, Earth–Moon places and labels a little smaller on short screens (down to 90%)
     const u = 0.1 * Math.min(1, Math.max(0, (d - 60) / (DESIGN_H - H_MIN - 60)));
-    LAY.f3 = 1 - u;
-    LAY.top = -Math.min(28, Math.max(0, d - 126 - 320 * u));    // the shared text block lifts only when the pages' own slack runs out
+    LAY.f3 = LAY.f4 = 1 - u;
+    const own3 = 107 + 415 * u, own4 = 134 + 112 * u;            // what each page can close up by itself
+    LAY.top = -Math.min(30, Math.max(0, d - Math.min(own3, own4)));   // the shared text block lifts only when that runs out
     const dd = d + LAY.top;                                      // what the pages close up themselves
     const share = (amount, caps) => {                            // take `amount` from gaps in order: first cap fully, rest proportionally
       const first = Math.min(amount, caps[0]);
@@ -52,17 +53,23 @@
     LAY.dy1 = LAY.top - 0.4 * dd;                                // page 1: graphics up a little, the Earth's bottom is cropped
     LAY.dy2 = LAY.top - 0.4 * dd;                                // page 2: same
     {   // p3: bottom margin, text→Moon, Moon→name, name→orbit; the smaller artwork (u) gives back 120u + 200u px
-      const [g1, gn, g2] = share(Math.max(0, dd - 320 * u), [6, 46, 10, 64]);
+      const [g1, gn, g2] = share(Math.max(0, dd - 415 * u), [13, 50, 10, 34]);
       LAY.dy3a = LAY.top - g1;                                   // Moon phase (scaled from its top)
       LAY.dy3n = LAY.dy3a - gn - 120 * u;                        // its name follows the Moon's (shorter) bottom
       LAY.dy3s = LAY.dy3n - g2 - 220 * u;                        // centre of the Earth–Moon places (radius 100 → 100·f3)
-      LAY.dy3b = LAY.dy3n - g2 - 320 * u;                        // the day + prompt follow the places' bottom
+      LAY.dy3b = LAY.dy3n - g2 - 320 * u;                        // the day follows the places' bottom
+      LAY.dy3p = LAY.dy3b - 42 * u;                              // the prompt follows the (smaller) day
     }
-    { const [g1, g2] = share(dd, [74, 37, 37]); LAY.dy4a = LAY.top - g1; LAY.dy4b = LAY.top - g1 - g2; }   // p4: bottom margin, title→systems, systems→captions
+    {   // p4: bottom margin (the captions keep ≥ 24px under them), title→systems, systems→captions;
+        // the smaller systems (u) give back 62u at the top and 50u at the bottom; they stay 118px apart
+      const [g1, g2] = share(Math.max(0, dd - 112 * u), [60, 37, 37]);
+      LAY.dy4a = LAY.top - g1 - 62 * u;
+      LAY.dy4b = LAY.dy4a - g2 - 50 * u;
+    }
     LAY.dy5 = LAY.top;                                           // page 5 has room below
     stage.style.height = `${LAY.H.toFixed(1)}px`;
-    [['--f3', LAY.f3], ['--dy-top', LAY.top], ['--dy1', LAY.dy1], ['--dy2', LAY.dy2], ['--dy3a', LAY.dy3a], ['--dy3n', LAY.dy3n], ['--dy3s', LAY.dy3s], ['--dy3b', LAY.dy3b],
-     ['--dy4a', LAY.dy4a], ['--dy4b', LAY.dy4b], ['--dy5', LAY.dy5]].forEach(([k, v]) => stage.style.setProperty(k, k === '--f3' ? v.toFixed(4) : `${v.toFixed(1)}px`));
+    [['--f3', LAY.f3], ['--f4', LAY.f4], ['--dy3p', LAY.dy3p], ['--dy-top', LAY.top], ['--dy1', LAY.dy1], ['--dy2', LAY.dy2], ['--dy3a', LAY.dy3a], ['--dy3n', LAY.dy3n], ['--dy3s', LAY.dy3s], ['--dy3b', LAY.dy3b],
+     ['--dy4a', LAY.dy4a], ['--dy4b', LAY.dy4b], ['--dy5', LAY.dy5]].forEach(([k, v]) => stage.style.setProperty(k, k.startsWith('--f') ? v.toFixed(4) : `${v.toFixed(1)}px`));
   }
   computeLayout();
 
@@ -76,7 +83,7 @@
   }, {
     1: [[183,429,5],[69,464,10],[121,443,5],[48,392,10],[23,447,5],[172,503,5],[161,381,5],[38,514,5],[129,353,7],[95,402,7],[208,315,7]],
     2: [[250,293,10],[192.8,323.8,7],[136,451,7],[84,407,5],[354,382,5],[333.8,311.8,5],[20,450,5],[119,364,7],[171,380,10],[278,333,5],[39,338,7]],
-    3: [[292,552,5],[267,512,13.6],[61,492,10],[333.8,559.8,7],[56,567,5],[88,535,7],[316,482,10],[29,600,10]],
+    3: [[292,522,5],[267,482,13.6],[61,462,10],[333.8,529.8,7],[56,537,5],[88,505,7],[316,452,10],[29,570,10]],
     5: [[110,579,7],[296,670,7],[287.8,566.8,5],[51,574,5],[86,371,10],[310,409,10],[258,635,7],[203,311,7],[35,412,7],[277,361,5],[54,308,5],[122,329,5],[177,670,5],[63,640,10],[338,578,10],[320,329,7]],
   });
   Object.entries(STARS).forEach(([ch, list]) => {
@@ -243,13 +250,13 @@
   const START_PHASE = 4;                        // 보름달, as in the design
 
   // (mobile values from the Figma "Mobile" frames 16:796 etc.)
-  const EARTH3 = pick({ x: 942.23, y: 424.53 }, { x: 185.65, y: 612.52 });   // page 3 Earth centre (16:659)
+  const EARTH3 = pick({ x: 942.23, y: 424.53 }, { x: 185.65, y: 582.52 });   // page 3 Earth centre (16:659 / mobile 16:804, raised 30px)
   const K3 = pick(191.886, 98.405) / 125 * LAY.f3;   // page 3 Earth size vs the Earth artwork (125px); f3 < 1 on short phones
   const MOON_R3 = pick(154.7, 85.7) * LAY.f3;   // page 3 Moon distance from the Earth
-  const SUN3 = pick({ x: 941, y: 1038 }, { x: 188, y: 987 });   // page 3 orbit centre (16:655) — the Sun, below the screen
+  const SUN3 = pick({ x: 941, y: 1038 }, { x: 188, y: 957 });   // page 3 orbit centre (16:655) — the Sun, below the screen
   // haze moves (and on mobile shrinks) to its page 3 place (16:653)
   // the warm haze has its own page 2 place on mobile (14:497): it moves from there to page 3's (16:797)
-  const HAZE3W = pick({ x: 250 - 492, y: 371 - 220, s: 1 }, { x: -139.5 + 156, y: 626 - 380, s: 655 / 858 });
+  const HAZE3W = pick({ x: 250 - 492, y: 371 - 220, s: 1 }, { x: -139.5 + 156, y: 596 - 380, s: 655 / 858 });
   const HAZE3 = pick({ x: 250 - 492, y: 371 - 220, s: 1 }, { x: -139.5 + 102, y: 626 - 447, s: 655 / 808 });
   const PIN_R3 = pick(99, 48.5) * LAY.f3;        // observer pin: distance above the Earth centre
 
@@ -302,11 +309,12 @@
     { x: 94.34, y: 386.87, moon: 175 },
     { x: 96.13, y: 504.87, moon: 4.4 },
   ]);
-  const K4 = pick(148.024, 60.57) / 125;     // page 4 Earth size vs the Earth artwork
-  const MOON_R4 = pick(119.3, 51.2);
+  const K4 = pick(148.024, 60.57) / 125 * LAY.f4;   // page 4 Earth size vs the Earth artwork (f4 < 1 on short phones)
+  const MOON_R4 = pick(119.3, 51.2) * LAY.f4;
   // positions 2–3 are built from the desktop-sized pieces; mobile scales each piece down
   const P4S = pick({ orbit: 1, glow: 1, earth: 1, moon: 1, beam: 1, lit: 1 },
                    { orbit: 103.83 / 238.83, glow: 100.37 / 296.85, earth: 62.4 / 154.03, moon: 21.63 / 41.447, beam: 60.57 / 148.024, lit: 60.57 / 148.024 });
+  if (MOBILE) Object.keys(P4S).forEach(k => { P4S[k] *= LAY.f4; });
   const P4_HIT = pick(125, 62);      // radius of the hover / tap area around each position
   const P4_AUTO = 2;                 // seconds between positions when nobody is hovering
   // "같은 관측면" body — one text for every position (17:4221)
@@ -362,6 +370,7 @@
   const GLOW_PX  = pick([367, 296.85, 389.04], [163.07, 100.37, 218.47]);          // pages 3–5 Earth glow
   const EARTH_PX = pick([197.87, 154.03, 243.15], [101.4, 62.4, 135.8]);           // pages 3–5 Earth artwork box
   MOON_PX[1] *= LAY.f3; ORBIT_PX[1] *= LAY.f3; GLOW_PX[0] *= LAY.f3; EARTH_PX[0] *= LAY.f3;   // page 3, short phones
+  MOON_PX[2] *= LAY.f4; ORBIT_PX[2] *= LAY.f4; GLOW_PX[1] *= LAY.f4; EARTH_PX[1] *= LAY.f4;   // page 4, short phones
   const SHIFT = pick(1, 0.45);           // chapter 1 sunlight / rays slide in from this far (× desktop distance)
 
   const orbitPoint = a => ({ x: SUN.x + ORBIT_R * Math.cos(rad(a)), y: SUN.y + ORBIT_R * Math.sin(rad(a)) });

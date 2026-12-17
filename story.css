@@ -487,7 +487,7 @@ body.is-leaving .viewport { opacity: 0; transition: opacity .6s ease; }
   .c2-sunglow { left: -98px; top: 368px; width: 622.64px; height: 622.64px; }   /* 14:504 */
 
   /* --- page 3 (16:796) --- */
-  .c3-orbit { left: -178px; top: 621px; width: 732px; height: 732px; }
+  .c3-orbit { left: -178px; top: 591px; width: 732px; height: 732px; }   /* 16:800, raised 30px */
   .c3-sunglow { left: -59.5px; top: 638px; width: 496px; height: 498px; }
   .c3-sunglow > div { width: 498px; height: 496px; }
   .c3-pin { width: 18px; height: 18.5px; }
@@ -497,8 +497,8 @@ body.is-leaving .viewport { opacity: 0; transition: opacity .6s ease; }
   .c3-phase-glow { left: 74px; top: 236px; width: 228px; height: 228px; clip-path: circle(60px at 50% 50%); }   /* mask 61:9211 */
   .c3-label { font-size: 24px; line-height: 35px; letter-spacing: -0.24px; }
   .c3-name { left: 188px; top: 395px; }   /* 16:887 */
-  .c3-day  { left: 187.5px; top: 711px; } /* 16:899, a little lower so it clears the bottom Moon place */
-  .c3-prompt { left: 127px; top: 746px; width: 122px; height: 53px; }   /* 67:305 (follows the day) */
+  .c3-day  { left: 187.5px; top: 694px; } /* 16:899 (the Earth–Moon places now sit 30px higher) */
+  .c3-prompt { left: 127px; top: 736px; width: 122px; height: 53px; }   /* 67:305 */
   .c3-chevs { left: 55px; width: 12px; height: 21.4px; }
   .c3-chevs .cv { stroke-width: 1.17; }
   .c3-prompt-text { top: 36px; font-size: 12px; line-height: 17px; letter-spacing: -0.12px; }
@@ -558,8 +558,9 @@ body.is-leaving .viewport { opacity: 0; transition: opacity .6s ease; }
   .c3-day { scale: var(--f3, 1); transform-origin: 0 0; }
   .c3-prompt { scale: var(--f3, 1); transform-origin: 50% 0; }
   .c3-orbit, .c3-sunglow, .star[data-ch="3"] { translate: 0 var(--dy3s, 0px); }
-  .c3-day, .c3-prompt { translate: 0 var(--dy3b, 0px); }
-  .p4-phase { translate: 0 var(--dy4a, 0px); }   /* (.p4-systems / .p4-hits follow the page 4 positions in story.js) */   /* (.p4-systems is moved by story.js: its blend modes must not be isolated) */
+  .c3-day { translate: 0 var(--dy3b, 0px); }
+  .c3-prompt { translate: 0 var(--dy3p, 0px); }
+  .p4-phase { translate: 0 var(--dy4a, 0px); scale: var(--f4, 1); }   /* (.p4-systems / .p4-hits follow the page 4 positions in story.js) */   /* (.p4-systems is moved by story.js: its blend modes must not be isolated) */
   .p4-cap { translate: 0 var(--dy4b, 0px); }
   .p5-label, .p5-pin, .star[data-ch="5"] { translate: 0 var(--dy5, 0px); }
 }
