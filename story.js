@@ -42,8 +42,7 @@
     // pages 3 and 4 also draw their Moon phase, Earth–Moon places and labels a little smaller on short screens (down to 90%)
     const u = 0.1 * Math.min(1, Math.max(0, (d - 60) / (DESIGN_H - H_MIN - 60)));
     LAY.f3 = LAY.f4 = 1 - u;
-    const own3 = 107 + 415 * u, own4 = 134 + 112 * u;            // what each page can close up by itself
-    LAY.top = -Math.min(30, Math.max(0, d - Math.min(own3, own4)));   // the shared text block lifts only when that runs out
+    LAY.top = -Math.min(30, Math.max(0, d - 60));                // the shared title block lifts first, so page 3's artwork keeps clear of it
     const dd = d + LAY.top;                                      // what the pages close up themselves
     const share = (amount, caps) => {                            // take `amount` from gaps in order: first cap fully, rest proportionally
       const first = Math.min(amount, caps[0]);
@@ -52,13 +51,30 @@
     };
     LAY.dy1 = LAY.top - 0.4 * dd;                                // page 1: graphics up a little, the Earth's bottom is cropped
     LAY.dy2 = LAY.top - 0.4 * dd;                                // page 2: same
-    {   // p3: bottom margin, text→Moon, Moon→name, name→orbit; the smaller artwork (u) gives back 120u + 200u px
-      const [g1, gn, g2] = share(Math.max(0, dd - 415 * u), [13, 50, 10, 34]);
-      LAY.dy3a = LAY.top - g1;                                   // Moon phase (scaled from its top)
-      LAY.dy3n = LAY.dy3a - gn - 120 * u;                        // its name follows the Moon's (shorter) bottom
-      LAY.dy3s = LAY.dy3n - g2 - 220 * u;                        // centre of the Earth–Moon places (radius 100 → 100·f3)
-      LAY.dy3b = LAY.dy3n - g2 - 320 * u;                        // the day follows the places' bottom
-      LAY.dy3p = LAY.dy3b - 42 * u;                              // the prompt follows the (smaller) day
+    {   // p3, top to bottom: title (ends at 206) · gap A · Moon phase 120 · 15 · name 35 · gap B · Earth–Moon places 210.3 ·
+        // day 35 · 14 · prompt 39 · gap C (Figma 16:796: A 54, B 52, C 30). Everything but the gaps scales with f3.
+        // When even the 90% version can't keep the gaps at 40 / 36 / 28, it shrinks further, down to 81%.
+      const T = 206 + LAY.top, ART = 468.3, MINS = 104, DES = [54, 52, 30], MIN = [40, 36, 28];
+      let f = Math.min(LAY.f3, (LAY.H - T - 1.7 - MINS) / ART);
+      f = Math.max(0.81, Math.min(1, f));
+      const free = LAY.H - T - 1.7 - ART * f;
+      let gA, gB, gC;
+      if (free >= MINS) {                                         // room to spare: open the gaps back towards Figma
+        const k = Math.min(1, (free - MINS) / (136 - MINS));
+        [gA, gB, gC] = DES.map((v, i) => MIN[i] + (v - MIN[i]) * k);
+        const extra = free - gA - gB - gC;                        // anything beyond Figma's gaps goes to the bottom
+        gC += Math.max(0, extra);
+      } else {                                                    // very short screens: keep ≥ 24px under the prompt
+        gC = Math.max(24, 28 * free / MINS);
+        gA = (free - gC) * 40 / 76; gB = (free - gC) * 36 / 76;
+      }
+      LAY.f3 = f;
+      const moonTop = T + gA;
+      const nameTop = moonTop + 135 * f;
+      const centre = nameTop + 35 * f + gB + 100.5 * f;
+      const dayTop = centre + 109.8 * f + 1.7;
+      LAY.dy3a = moonTop - 260; LAY.dy3n = nameTop - 395; LAY.dy3s = centre - 582.5;
+      LAY.dy3b = dayTop - 694; LAY.dy3p = dayTop + 49 * f - 743;
     }
     {   // p4: bottom margin (the captions keep ≥ 24px under them), title→systems, systems→captions;
         // the smaller systems (u) give back 62u at the top and 50u at the bottom; they stay 118px apart

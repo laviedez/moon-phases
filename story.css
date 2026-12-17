@@ -498,10 +498,11 @@ body.is-leaving .viewport { opacity: 0; transition: opacity .6s ease; }
   .c3-label { font-size: 24px; line-height: 35px; letter-spacing: -0.24px; }
   .c3-name { left: 188px; top: 395px; }   /* 16:887 */
   .c3-day  { left: 187.5px; top: 694px; } /* 16:899 (the Earth–Moon places now sit 30px higher) */
-  .c3-prompt { left: 127px; top: 736px; width: 122px; height: 53px; }   /* 67:305 */
-  .c3-chevs { left: 55px; width: 12px; height: 21.4px; }
+  .c3-prompt { left: 127px; top: 743px; width: 122px; height: 39px; }   /* 67:305 (two chevrons on mobile) */
+  .c3-chevs { left: 55px; top: -8.4px; width: 12px; height: 21.4px; }   /* the top chevron is dropped; the other two start at 0 */
+  .c3-chevs .cv1 { display: none; }
   .c3-chevs .cv { stroke-width: 1.17; }
-  .c3-prompt-text { top: 36px; font-size: 12px; line-height: 17px; letter-spacing: -0.12px; }
+  .c3-prompt-text { top: 22px; font-size: 12px; line-height: 17px; letter-spacing: -0.12px; }
 
   /* --- page 4 (17:4287) --- */
   .p4-cap { top: 608px; width: 135px; }
