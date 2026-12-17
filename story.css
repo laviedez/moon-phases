@@ -66,8 +66,8 @@ html, body {
 .moon.is-grabbed, .earth.is-grabbed { cursor: grabbing; }
 
 /* ---------- Sunlight landing on the moon (13:19, color-dodge) ---------- */
-.moon-lit { left: 677px; top: 267px; width: 267px; height: 267px; mix-blend-mode: color-dodge; transform-origin: 33% 33%; }
-.moon-lit > img { inset: 0; width: 100%; height: 100%; }
+.moon-lit { left: 637px; top: 230px; width: 377px; height: 377px; mix-blend-mode: color-dodge; transform-origin: 39% 39%; }   /* 14:254 (revised: larger, softer) */
+.moon-lit img { position: absolute; inset: 0; width: 100%; height: 100%; }
 
 /* ---------- Light reflected from the moon to the Earth (13:20, color-dodge) ----------
    Rotated 45°, so its local left → right runs from the moon down to the Earth;
@@ -98,7 +98,7 @@ html, body {
           mask-repeat: no-repeat;
 }
 .beam-inner > img { inset: 0; width: 100%; height: 100%; }
-.beam-inner { opacity: .8; }   /* 14:255 layer opacity 80% */
+.beam-inner { opacity: .5; }   /* 14:255 / 14:314 layer opacity 50% (revised) */
 
 /* ---------- Sun rays (13:21–13:23): 460px lines rotated −40.56° ---------- */
 .ray {
@@ -211,8 +211,28 @@ html, body {
    Kept outside the scaled phase view so it blends with the page behind, as in Figma. */
 .c3-phase-glow { position: absolute; left: 165px; top: 202px; width: 400px; height: 400px; mix-blend-mode: overlay; pointer-events: none; opacity: 0;
   clip-path: circle(125px at 50% 50%); }   /* masked to the Moon's disc (Mask group 61:9168), so no dark ring around it */
-.c3-phase-img { position: absolute; inset: 0; width: 100%; height: 100%; transition: opacity .6s ease, transform .6s cubic-bezier(.2,.7,.2,1); }
-.c3-phase-img.is-out { opacity: 0; transform: scale(.96); }
+.c3-phase-img { position: absolute; inset: 0; width: 100%; height: 100%;
+  /* the new phase comes in only after the old one has gone, so two phases never show on top of each other */
+  transition: opacity .42s ease .24s, transform .55s cubic-bezier(.2,.7,.2,1) .24s; }
+.c3-phase-img.is-out { opacity: 0; transform: scale(.96); transition: opacity .22s ease, transform .22s ease; }
+/* the violet sheen of 16:742 / 17:4271 is now part of the Moon artwork (exported from the Figma frames) */
+.stage .c3-phase-glow, .stage .p4-phase-glow { display: none; }
+
+/* "달의 위치를 클릭해보세요!" (67:238): chevrons that keep rising toward the orbit, softly breathing text */
+.c3-prompt { position: absolute; left: 861px; top: 637px; width: 163px; height: 63px; opacity: 0; pointer-events: none; }
+.c3-chevs { position: absolute; left: 74px; top: 0; width: 14px; height: 25px; overflow: visible; }
+.c3-chevs .cv { opacity: .35; animation: c3-chev 1.8s ease-in-out infinite; }
+.c3-chevs .cv3 { animation-delay: 0s; }
+.c3-chevs .cv2 { animation-delay: .22s; }
+.c3-chevs .cv1 { animation-delay: .44s; }
+@keyframes c3-chev { 0%, 100% { opacity: .35; transform: translateY(2px); } 35% { opacity: 1; transform: translateY(0); } 70% { opacity: .35; transform: translateY(-2px); } }
+.c3-prompt-text {
+  position: absolute; left: 0; top: 41px; width: 100%; margin: 0; text-align: center; white-space: nowrap;
+  font-family: "Pretendard", -apple-system, BlinkMacSystemFont, sans-serif; font-size: 16px; line-height: 22px; letter-spacing: -0.16px;
+  color: #fff; animation: c3-prompt 2.4s ease-in-out infinite;
+}
+@keyframes c3-prompt { 0%, 100% { opacity: .78; text-shadow: none; } 50% { opacity: 1; text-shadow: 0 0 10px rgba(226, 224, 240, .6); } }
+@media (prefers-reduced-motion: reduce) { .c3-chevs .cv, .c3-prompt-text { animation: none; opacity: 1; } }
 
 .c3-label {
   position: absolute;
@@ -473,11 +493,15 @@ body.is-leaving .viewport { opacity: 0; transition: opacity .6s ease; }
   .c3-pin { width: 18px; height: 18.5px; }
   .slot { width: 29.58px; height: 29.58px; }
   .slot::before { inset: -10px; }
-  .c3-phase { left: 128px; top: 290px; width: 120px; height: 120px; }
+  .c3-phase { left: 128px; top: 260px; width: 120px; height: 120px; }   /* 16:879 */
   .c3-phase-glow { left: 74px; top: 236px; width: 228px; height: 228px; clip-path: circle(60px at 50% 50%); }   /* mask 61:9211 */
   .c3-label { font-size: 24px; line-height: 35px; letter-spacing: -0.24px; }
-  .c3-name { left: 188px; top: 425px; }   /* 16:887 */
-  .c3-day  { left: 187.5px; top: 724px; } /* 16:899 */
+  .c3-name { left: 188px; top: 395px; }   /* 16:887 */
+  .c3-day  { left: 187.5px; top: 694px; } /* 16:899 */
+  .c3-prompt { left: 127px; top: 736px; width: 122px; height: 53px; }   /* 67:305 */
+  .c3-chevs { left: 55px; width: 12px; height: 21.4px; }
+  .c3-chevs .cv { stroke-width: 1.17; }
+  .c3-prompt-text { top: 36px; font-size: 12px; line-height: 17px; letter-spacing: -0.12px; }
 
   /* --- page 4 (17:4287) --- */
   .p4-cap { top: 608px; width: 135px; }
@@ -521,3 +545,23 @@ body.is-leaving .viewport { opacity: 0; transition: opacity .6s ease; }
   .c2-flare img    { left: 9.758%; top: 12.103%; width: 80.484%; height: 75.794%; }
   .c2-sun img      { left: -1.542%; top: -1.542%; width: 103.085%; height: 103.085%; }   /* 14:501, blur 6 */
 }
+
+/* ---------- Mobile, fitted to the screen width: when the screen is shorter than the 812px design, each
+   page's blocks close up their gaps a little (amounts set by story.js); text keeps its layout ---------- */
+@media (max-aspect-ratio: 4/5) {
+  .pager, .headline, .body, .scroll-cue { translate: 0 var(--dy-top, 0px); }
+  .moon, .moon-lit, .beam, .ray, .earth-glow, .sun, .earth-haze:not(.haze-warm), .star[data-ch="1"] { translate: 0 var(--dy1, 0px); }
+  .layer.c2, .haze-warm { translate: 0 var(--dy2, 0px); }
+  .star[data-ch="2"] { translate: 0 var(--dy-top, 0px); }
+  .c3-phase { translate: 0 var(--dy3a, 0px); }
+  .c3-name { translate: 0 var(--dy3n, 0px); }
+  .c3-orbit, .c3-sunglow, .c3-day, .c3-prompt, .star[data-ch="3"] { translate: 0 var(--dy3b, 0px); }
+  .p4-phase { translate: 0 var(--dy4a, 0px); }   /* (.p4-systems / .p4-hits follow the page 4 positions in story.js) */   /* (.p4-systems is moved by story.js: its blend modes must not be isolated) */
+  .p4-cap { translate: 0 var(--dy4b, 0px); }
+  .p5-label, .p5-pin, .star[data-ch="5"] { translate: 0 var(--dy5, 0px); }
+}
+
+/* the stage is placed by script (--sx/--sy) and scaled from its top-left corner, so it always sits exactly in the
+   middle of the window — also when the window is smaller than the design (grid centring would push it off) */
+.viewport { display: block; }
+.stage { position: absolute; left: var(--sx, 0px); top: var(--sy, 0px); transform-origin: 0 0; }

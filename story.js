@@ -16,6 +16,47 @@
   const DESIGN_W = MOBILE ? 375 : 1280, DESIGN_H = MOBILE ? 812 : 800;
   const pick = (desktop, mobile) => (MOBILE ? mobile : desktop);
 
+  // ---------- Mobile: fill the screen width ----------
+  // The phone is scaled to its full width. When the screen is shorter than the 812px design, the stage
+  // gets shorter and each page closes up the gaps between its blocks (never the text itself):
+  //   top   — page indicator + title + body of every page (same on all pages)
+  //   dy1…5 — how far each page's graphics move up; page 3 and 4 have two blocks (a: upper, b: lower)
+  // Very short screens (under H_MIN) are scaled down a little instead, so nothing ever overlaps.
+  const H_MIN = 646;
+  const LAY = { s: 1, H: DESIGN_H, top: 0, dy1: 0, dy2: 0, dy3a: 0, dy3n: 0, dy3b: 0, dy4a: 0, dy4b: 0, dy5: 0 };
+  function viewH() {
+    // the smallest viewport height (browser bars shown), so the layout doesn't jump when they hide
+    const probe = document.createElement('div');
+    probe.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:100vh;height:100svh;visibility:hidden;pointer-events:none';
+    document.body.appendChild(probe);
+    const h = probe.getBoundingClientRect().height || window.innerHeight;
+    probe.remove();
+    return Math.min(h, window.innerHeight);
+  }
+  function computeLayout() {
+    const vw = window.innerWidth, vh = viewH();
+    if (!MOBILE) { LAY.s = Math.min(vw / DESIGN_W, window.innerHeight / DESIGN_H); return; }
+    LAY.s = Math.min(vw / DESIGN_W, vh / H_MIN);
+    LAY.H = Math.min(DESIGN_H, vh / LAY.s);
+    const d = DESIGN_H - LAY.H;
+    LAY.top = -Math.min(24, Math.max(0, d - 142));              // the shared text block lifts only when the pages' own slack runs out
+    const dd = d + LAY.top;                                      // what the pages close up themselves
+    const share = (amount, caps) => {                            // take `amount` from gaps in order: first cap fully, rest proportionally
+      const first = Math.min(amount, caps[0]);
+      const rest = amount - first, tot = caps.slice(1).reduce((a, b) => a + b, 0);
+      return caps.slice(1).map(c => (tot ? rest * c / tot : 0));
+    };
+    LAY.dy1 = LAY.top - 0.4 * dd;                                // page 1: graphics up a little, the Earth's bottom is cropped
+    LAY.dy2 = LAY.top - 0.4 * dd;                                // page 2: same
+    { const [g1, gn, g2] = share(dd, [16, 42, 10, 76]); LAY.dy3a = LAY.top - g1; LAY.dy3n = LAY.dy3a - gn; LAY.dy3b = LAY.dy3n - g2; }   // p3: bottom margin, text→Moon, Moon→name, name→orbit
+    { const [g1, g2] = share(dd, [70, 37, 35]); LAY.dy4a = LAY.top - g1; LAY.dy4b = LAY.top - g1 - g2; }   // p4: bottom margin, title→systems, systems→captions
+    LAY.dy5 = LAY.top;                                           // page 5 has room below
+    stage.style.height = `${LAY.H.toFixed(1)}px`;
+    [['--dy-top', LAY.top], ['--dy1', LAY.dy1], ['--dy2', LAY.dy2], ['--dy3a', LAY.dy3a], ['--dy3n', LAY.dy3n], ['--dy3b', LAY.dy3b],
+     ['--dy4a', LAY.dy4a], ['--dy4b', LAY.dy4b], ['--dy5', LAY.dy5]].forEach(([k, v]) => stage.style.setProperty(k, `${v.toFixed(1)}px`));
+  }
+  computeLayout();
+
   // ---------- Stars of each page, from the revised Figma layouts: [left, top, size] ----------
   // (desktop 14:240 / 14:420 / 16:652 / 18:4901, mobile 14:299 / 14:496 / 16:796 / 18:4988)
   const STARS = pick({
@@ -40,10 +81,17 @@
     });
   });
   function fit() {
-    const s = Math.min(window.innerWidth / DESIGN_W, window.innerHeight / DESIGN_H);
-    stage.style.setProperty('--scale', s);
+    stage.style.setProperty('--scale', LAY.s);
+    const h = MOBILE ? LAY.H : DESIGN_H;
+    stage.style.setProperty('--sx', `${((window.innerWidth - DESIGN_W * LAY.s) / 2).toFixed(2)}px`);
+    stage.style.setProperty('--sy', `${Math.max(0, (window.innerHeight - h * LAY.s) / 2).toFixed(2)}px`);
   }
-  window.addEventListener('resize', fit);
+  // phones: re-layout only when the width changes (rotation), not when the browser bars slide in and out
+  let lastW = window.innerWidth;
+  window.addEventListener('resize', () => {
+    if (MOBILE) { if (Math.abs(window.innerWidth - lastW) > 2) window.location.reload(); else fit(); return; }
+    computeLayout(); fit();
+  });
   fit();
 
   // ---------- Helpers ----------
@@ -174,14 +222,14 @@
   // img:   the phase as seen from the Earth (home-page phase artwork); day: shown above the Earth
   // Names / days from the Figma phase pages (16:652, 16:942, 16:1240, 16:1538, 16:1836, 16:2114, 16:2412, 16:2710)
   const PHASES = [
-    { angle:  90,  name: '삭',     day: '29.5일', img: 'assets/new-moon.svg' },              // 16:1836
-    { angle:  45,  name: '초승달', day: '3일',    img: 'assets/baked/moon-n-1.png' },        // 16:2114
-    { angle:   0,  name: '상현달', day: '8일',    img: 'assets/baked/moon-n-3.png' },        // 16:2412
-    { angle: -45,  name: '상현망', day: '12일',   img: 'assets/baked/moon-n-4.png' },        // 16:2710
-    { angle: -90,  name: '보름달', day: '15일',   img: 'assets/baked/c3-big-moon.png' },     // 16:652
-    { angle: -135, name: '하현망', day: '18일',   img: 'assets/baked/moon-n-6.png' },        // 16:942
-    { angle: 180,  name: '하현달', day: '22일',   img: 'assets/baked/moon-n-7.png' },        // 16:1240
-    { angle: 135,  name: '그믐달', day: '27일',   img: 'assets/baked/moon-n-9.png' },        // 16:1538
+    { angle:  90,  name: '삭',     day: '29.5일', img: 'assets/v3-moon-new.png' },              // 16:1836
+    { angle:  45,  name: '초승달', day: '3일',    img: 'assets/v3-moon-n1.png' },        // 16:2114
+    { angle:   0,  name: '상현달', day: '8일',    img: 'assets/v3-moon-n3.png' },        // 16:2412
+    { angle: -45,  name: '상현망', day: '12일',   img: 'assets/v3-moon-n4.png' },        // 16:2710
+    { angle: -90,  name: '보름달', day: '15일',   img: 'assets/v3-moon-full.png' },     // 16:652
+    { angle: -135, name: '하현망', day: '18일',   img: 'assets/v3-moon-n6.png' },        // 16:942
+    { angle: 180,  name: '하현달', day: '22일',   img: 'assets/v3-moon-n7.png' },        // 16:1240
+    { angle: 135,  name: '그믐달', day: '27일',   img: 'assets/v3-moon-n9.png' },        // 16:1538
   ];
   const START_PHASE = 4;                        // 보름달, as in the design
 
@@ -307,6 +355,16 @@
   const SHIFT = pick(1, 0.45);           // chapter 1 sunlight / rays slide in from this far (× desktop distance)
 
   const orbitPoint = a => ({ x: SUN.x + ORBIT_R * Math.cos(rad(a)), y: SUN.y + ORBIT_R * Math.sin(rad(a)) });
+
+  // mobile fitted to a shorter screen: each page's graphics sit a little higher (see computeLayout)
+  const EARTH1_Y0 = EARTH1.y;                    // the big Earth's own CSS place
+  if (MOBILE) {
+    EARTH1.y += LAY.dy1;
+    SUN.y += LAY.dy2;
+    EARTH3.y += LAY.dy3b; SUN3.y += LAY.dy3b;
+    P4.forEach(c => { c.y += LAY.dy4a; });
+    EARTH5.y += LAY.dy5;
+  }
   const E0 = orbitPoint(EARTH_START);
 
   const el = {
@@ -346,6 +404,7 @@
     c3orbit: $('.c3-orbit'),
     c3sunglow: $('.c3-sunglow'),
     c3pin: $('.c3-pin'),
+    c3prompt: document.getElementById('c3Prompt'),
     slotsWrap: document.getElementById('slots'),
     phaseView: document.getElementById('phaseView'),
     phaseImgs: $$('.c3-phase-img'),
@@ -395,7 +454,7 @@
   // The Sun "zooms out" around its own centre: give each Sun layer that transform origin
   el.c2sunParts.forEach(node => {
     const L = parseFloat(getComputedStyle(node).left), T = parseFloat(getComputedStyle(node).top);
-    node.style.transformOrigin = `${SUN.x - L}px ${SUN.y - T}px`;
+    node.style.transformOrigin = `${SUN.x - L}px ${SUN.y - LAY.dy2 - T}px`;   // (SUN already includes the mobile shift; the layer's own box doesn't)
   });
 
   // place an element (left/top 0) so its centre is at (x, y), optionally rotated / scaled
@@ -466,6 +525,7 @@
       setTimeout(() => { node.textContent = text; node.classList.remove('is-changing'); }, 180);
     });
   }
+  PHASES.forEach(ph => { const im = new Image(); im.src = ph.img; });   // ready before the first change
   el.phaseImgs.forEach(img => img.classList.add('is-out'));
   choosePhase(START_PHASE, true);
 
@@ -652,7 +712,7 @@
     setOp(el.earth, te * (1 - swap));
     el.earth.style.pointerEvents = te > 0.6 && q === 0 ? 'auto' : 'none';
     el.earth.style.transform =
-      `translate(${lerp(60, 0, te) + grab.earth.x + (ex - EARTH1.x)}px, ${lerp(90, 0, te) + grab.earth.y + (ey - EARTH1.y)}px) ` +
+      `translate(${lerp(60, 0, te) + grab.earth.x + (ex - EARTH1.x)}px, ${lerp(90, 0, te) + grab.earth.y + (ey - EARTH1_Y0)}px) ` +
       `scale(${(grab.earth.s * k1).toFixed(4)})`;
     el.earth.style.filter = `brightness(${lerp(1, 1.12, tl)})`;
 
@@ -784,6 +844,7 @@
     const pinR = PIN_R3 * k3 / K3;
     place(el.c3pin, ex, ey - pinR);
     setOp(el.c3pin, tsl * out3);
+    setOp(el.c3prompt, tsl * out3);        // "달의 위치를 클릭해보세요!" comes in with the Moon places
 
     el.text3.style.opacity = r3 > 0 ? 1 : 0;
     const tph = seg(r3, ...S3.phase);

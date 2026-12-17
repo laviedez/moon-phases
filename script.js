@@ -16,12 +16,44 @@
   const DESIGN_W = MOBILE ? 375 : 1280, DESIGN_H = MOBILE ? 812 : 800;
   // mobile moons: the overlay glow is baked for the mobile layout (1:209 / 1:1440)
   if (MOBILE) document.querySelectorAll('.moon img[src$="-ov.png"]').forEach(img => { img.src = img.getAttribute('src').replace('-ov.png', '-ov-m.png'); });
-  let scale = 1;
-  function fit() {
-    scale = Math.min(window.innerWidth / DESIGN_W, window.innerHeight / DESIGN_H);
-    stage.style.setProperty('--scale', scale);
+  let scale = 1, STAGE_H = DESIGN_H;
+  // Phones are fitted to the screen width. On a screen shorter than the 812px design the stage gets shorter:
+  // the toggle, title and moons stay put, and the lower part (orbit line, dates, pin, Earth) moves up a little;
+  // the Earth's bottom is what gets cropped. Very short screens are scaled down a bit instead (min 646).
+  const H_MIN = 646;
+  function viewH() {
+    const probe = document.createElement('div');
+    probe.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:100vh;height:100svh;visibility:hidden;pointer-events:none';
+    document.body.appendChild(probe);
+    const h = probe.getBoundingClientRect().height || window.innerHeight;
+    probe.remove();
+    return Math.min(h, window.innerHeight);
   }
-  window.addEventListener('resize', fit);
+  const LOWER = MOBILE ? [...stage.querySelectorAll('.glow-frame, .iso-a, .iso-b, .vec-dodge, .layer1, .date, .ellipse, .pin')] : [];
+  const lowerTop = LOWER.map(n => parseFloat(getComputedStyle(n).top));
+  function fit() {
+    if (!MOBILE) {
+      scale = Math.min(window.innerWidth / DESIGN_W, window.innerHeight / DESIGN_H);
+    } else {
+      const vh = viewH();
+      scale = Math.min(window.innerWidth / DESIGN_W, vh / H_MIN);
+      STAGE_H = Math.min(DESIGN_H, vh / scale);
+      stage.style.height = `${STAGE_H.toFixed(1)}px`;
+      const dy = -0.35 * (DESIGN_H - STAGE_H);
+      LOWER.forEach((n, i) => { n.style.top = `${(lowerTop[i] + dy).toFixed(1)}px`; });   // (top, not a transform: keeps the blend modes working)
+    }
+    stage.style.setProperty('--scale', scale);
+    stage.style.setProperty('--sx', `${((window.innerWidth - DESIGN_W * scale) / 2).toFixed(2)}px`);
+    stage.style.setProperty('--sy', `${Math.max(0, (window.innerHeight - STAGE_H * scale) / 2).toFixed(2)}px`);
+  }
+  let lastW = window.innerWidth;
+  window.addEventListener('resize', () => {
+    if (MOBILE && Math.abs(window.innerWidth - lastW) < 3) {          // browser bars sliding in/out: keep the layout, just re-centre
+      stage.style.setProperty('--sy', `${Math.max(0, (window.innerHeight - STAGE_H * scale) / 2).toFixed(2)}px`);
+      return;
+    }
+    lastW = window.innerWidth; fit();
+  });
   fit();
 
   const isSouth = () => stage.classList.contains('south');
@@ -274,7 +306,7 @@
         const p = path.getPointAtLength(len * k / 300);
         const x = (p.x * ctm.a + p.y * ctm.c + ctm.e - sr.left) / scale;
         const y = (p.x * ctm.b + p.y * ctm.d + ctm.f - sr.top) / scale;
-        if (x >= -10 && x <= DESIGN_W + 10 && y >= -10 && y <= DESIGN_H + 10) { if (a === null) a = k / 300; b = k / 300; }
+        if (x >= -10 && x <= DESIGN_W + 10 && y >= -10 && y <= STAGE_H + 10) { if (a === null) a = k / 300; b = k / 300; }
       }
       return a === null ? [0, 1] : [a, b];
     }

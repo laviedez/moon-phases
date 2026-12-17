@@ -17,7 +17,7 @@
       <!-- Chapter 4: the face we see (17:4264) — bottom layer, as in Figma, so position 3 is never covered -->
       <div class="p4-back">
           <div class="p4-phase" id="p4Phase">
-            <img class="p4-moon" src="assets/baked/c3-big-moon.png" alt="" />
+            <img class="p4-moon" src="assets/v3-moon-p4.png" alt="" />
             <img class="p4-dark right" src="assets/p4-dark-half.svg" alt="" />
             <img class="p4-dark left" src="assets/p4-dark-half.svg" alt="" />
           </div>
@@ -109,10 +109,10 @@
 
       <!-- ===== Chapter 1 Moon + light ===== -->
       <div class="layer moon">
-        <img src="assets/v2-p1-moon.png" alt="" />
+        <img src="assets/v3-p1-moon.png" alt="" />
       </div>
       <div class="layer moon-lit">
-        <img src="assets/p2-moon-glow.svg" alt="" />
+        <picture><source media="(max-aspect-ratio: 4/5)" srcset="assets/v3-moon-lit-m.svg" /><img src="assets/v3-moon-lit.svg" alt="" /></picture>
       </div>
       <div class="layer beam">
         <div class="beam-inner" id="beamInner"><img src="assets/p2-beam.svg" alt="" /></div>
@@ -159,6 +159,15 @@
         <img class="c3-phase-glow" src="assets/c3-big-moon-overlay.svg" alt="" />
         <p class="c3-label c3-name" id="phaseName" aria-live="polite"></p>
         <p class="c3-label c3-day" id="phaseDay"></p>
+        <!-- "click a Moon place" prompt under the orbit (67:238 / mobile 67:305) -->
+        <div class="c3-prompt" id="c3Prompt" aria-hidden="true">
+          <svg class="c3-chevs" viewBox="0 0 14 25" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline class="cv cv1" points="1,6.3 7,0.8 13,6.3" />
+            <polyline class="cv cv2" points="1,15.3 7,9.8 13,15.3" />
+            <polyline class="cv cv3" points="1,24.3 7,18.8 13,24.3" />
+          </svg>
+          <p class="c3-prompt-text">달의 위치를 클릭해보세요!</p>
+        </div>
         <h2 class="headline c3-title">달의 위치에 따라<br />빛을 반사하는<br class="m-br" /> 면적이 달라집니다.</h2>
       </div>
 

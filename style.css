@@ -402,3 +402,8 @@ body.is-leaving .viewport { opacity: 0; }
 /* the drawing mask of the dotted line must not take the mobile non-scaling stroke (it would break its dash maths) */
 .iso-b path.draw-mask { vector-effect: none; stroke-width: 40px; }
 .layer1 path.draw-mask { vector-effect: none; stroke-width: 44px; }
+
+/* the stage is placed by script (--sx/--sy) and scaled from its top-left corner, so it always sits exactly in the
+   middle of the window — also when the window is smaller than the design (grid centring would push it off) */
+.viewport { display: block; }
+.stage { position: absolute; left: var(--sx, 0px); top: var(--sy, 0px); transform-origin: 0 0; }
