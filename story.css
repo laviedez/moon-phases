@@ -497,8 +497,8 @@ body.is-leaving .viewport { opacity: 0; transition: opacity .6s ease; }
   .c3-phase-glow { left: 74px; top: 236px; width: 228px; height: 228px; clip-path: circle(60px at 50% 50%); }   /* mask 61:9211 */
   .c3-label { font-size: 24px; line-height: 35px; letter-spacing: -0.24px; }
   .c3-name { left: 188px; top: 395px; }   /* 16:887 */
-  .c3-day  { left: 187.5px; top: 694px; } /* 16:899 */
-  .c3-prompt { left: 127px; top: 736px; width: 122px; height: 53px; }   /* 67:305 */
+  .c3-day  { left: 187.5px; top: 711px; } /* 16:899, a little lower so it clears the bottom Moon place */
+  .c3-prompt { left: 127px; top: 746px; width: 122px; height: 53px; }   /* 67:305 (follows the day) */
   .c3-chevs { left: 55px; width: 12px; height: 21.4px; }
   .c3-chevs .cv { stroke-width: 1.17; }
   .c3-prompt-text { top: 36px; font-size: 12px; line-height: 17px; letter-spacing: -0.12px; }
@@ -510,7 +510,7 @@ body.is-leaving .viewport { opacity: 0; transition: opacity .6s ease; }
   .p4-cap-title { height: 35px; font-size: 20px; line-height: 35px; letter-spacing: -0.2px; }
   .p4-cap-line { top: 42px; width: 135px; }
   .p4-cap-body { top: 54px; font-size: 12px; line-height: 16.5px; letter-spacing: -0.12px; }
-  .p4-phase { left: 192px; top: 317px; width: 144px; height: 144px; }
+  .p4-phase { left: 192px; top: 314.87px; width: 144px; height: 144px; }   /* centred on the (closer) three Earth–Moon positions */
   .p4-phase > img { height: 144px; }
   .p4-moon { width: 144px; }
   .p4-dark { width: 72px; }
@@ -553,9 +553,12 @@ body.is-leaving .viewport { opacity: 0; transition: opacity .6s ease; }
   .moon, .moon-lit, .beam, .ray, .earth-glow, .sun, .earth-haze:not(.haze-warm), .star[data-ch="1"] { translate: 0 var(--dy1, 0px); }
   .layer.c2, .haze-warm { translate: 0 var(--dy2, 0px); }
   .star[data-ch="2"] { translate: 0 var(--dy-top, 0px); }
-  .c3-phase { translate: 0 var(--dy3a, 0px); }
-  .c3-name { translate: 0 var(--dy3n, 0px); }
-  .c3-orbit, .c3-sunglow, .c3-day, .c3-prompt, .star[data-ch="3"] { translate: 0 var(--dy3b, 0px); }
+  .c3-phase { translate: 0 var(--dy3a, 0px); scale: var(--f3, 1); transform-origin: 50% 0; }   /* short phones: down to 90% */
+  .c3-name { translate: 0 var(--dy3n, 0px); scale: var(--f3, 1); transform-origin: 0 0; }
+  .c3-day { scale: var(--f3, 1); transform-origin: 0 0; }
+  .c3-prompt { scale: var(--f3, 1); transform-origin: 50% 0; }
+  .c3-orbit, .c3-sunglow, .star[data-ch="3"] { translate: 0 var(--dy3s, 0px); }
+  .c3-day, .c3-prompt { translate: 0 var(--dy3b, 0px); }
   .p4-phase { translate: 0 var(--dy4a, 0px); }   /* (.p4-systems / .p4-hits follow the page 4 positions in story.js) */   /* (.p4-systems is moved by story.js: its blend modes must not be isolated) */
   .p4-cap { translate: 0 var(--dy4b, 0px); }
   .p5-label, .p5-pin, .star[data-ch="5"] { translate: 0 var(--dy5, 0px); }

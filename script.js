@@ -17,9 +17,10 @@
   // mobile moons: the overlay glow is baked for the mobile layout (1:209 / 1:1440)
   if (MOBILE) document.querySelectorAll('.moon img[src$="-ov.png"]').forEach(img => { img.src = img.getAttribute('src').replace('-ov.png', '-ov-m.png'); });
   let scale = 1, STAGE_H = DESIGN_H;
-  // Phones are fitted to the screen width. On a screen shorter than the 812px design the stage gets shorter:
-  // the toggle, title and moons stay put, and the lower part (orbit line, dates, pin, Earth) moves up a little;
-  // the Earth's bottom is what gets cropped. Very short screens are scaled down a bit instead (min 646).
+  // Phones are fitted to the screen width. The row of Moon phases always sits in the middle of the screen, and
+  // the stars, the title, the Moon row and the orbit line are spaced evenly around it (the same gap between each);
+  // on a shorter screen that gap gets smaller and the Earth's bottom is cropped. Very short screens (under
+  // H_MIN design px tall) are scaled down a bit instead.
   const H_MIN = 646;
   function viewH() {
     const probe = document.createElement('div');
@@ -39,7 +40,17 @@
       scale = Math.min(window.innerWidth / DESIGN_W, vh / H_MIN);
       STAGE_H = Math.min(DESIGN_H, vh / scale);
       stage.style.height = `${STAGE_H.toFixed(1)}px`;
-      const dy = -0.35 * (DESIGN_H - STAGE_H);
+      // design (1:209): stars 96–193 · title 236–306 · moons 367–409 · orbit line's top 496 · toggle ends at 70
+      const mTop = STAGE_H / 2 - 21, mBot = STAGE_H / 2 + 21;
+      // on a short screen the star field gets a little flatter first (97 → down to 58px), so the gaps can stay ≥ ~40
+      const room = mTop - 78 - 70;                                  // from under the toggle to the Moon row, minus the title
+      const starsH = Math.max(58, Math.min(97, room - 2 * 40));
+      const G = Math.max(14, Math.min(60, (room - starsH) / 2));    // the shared gap
+      const titleTop = mTop - G - 70, starsTop = titleTop - G - starsH;
+      stage.querySelectorAll('.moons').forEach(n => { n.style.translate = `0 ${(mTop - 367).toFixed(1)}px`; });
+      stage.querySelector('.title').style.translate = `0 ${(titleTop - 236).toFixed(1)}px`;
+      stage.querySelectorAll('.star').forEach(st => { st.style.top = `${(starsTop + (st.dataset.y0 - 96) * starsH / 97).toFixed(1)}px`; });
+      const dy = mBot + G - 496;                                   // orbit line, dates, pin, Earth
       LOWER.forEach((n, i) => { n.style.top = `${(lowerTop[i] + dy).toFixed(1)}px`; });   // (top, not a transform: keeps the blend modes working)
     }
     stage.style.setProperty('--scale', scale);
@@ -141,9 +152,11 @@
   (MOBILE ? STARS_M : STARS_D).forEach(([x, y, size]) => {
     const e = document.createElement('span');
     e.className = 'star';
+    e.dataset.y0 = y;
     e.style.cssText = `left:${x}px;top:${y}px;width:${size}px;height:${size}px;--tw:${(2.4 + Math.random() * 2.2).toFixed(2)}s;--td:${(-Math.random() * 4).toFixed(2)}s`;
     starBox.appendChild(e);
   });
+  fit();   // place the new stars for this screen (mobile)
   const stars = [...document.querySelectorAll('.star')].map((el, k) => ({
     el,
     cx: el.offsetLeft + el.offsetWidth / 2,   // star centre in design px
